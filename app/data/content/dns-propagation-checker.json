@@ -1,6 +1,6 @@
 {
-  "title": "DNS Propagation Checker: 18 Resolvers, India + Global",
-  "description": "Check DNS propagation of A, AAAA, CNAME, MX, NS, TXT and SOA records on 18 public resolvers worldwide, including India, against the authoritative nameserver.",
+  "title": "DNS Propagation Checker: Check DNS Propagation Worldwide",
+  "description": "DNS Propagation Checker: check DNS propagation of A, AAAA, CNAME, MX, NS and TXT records on 18 public resolvers in India and worldwide. Free, no login.",
   "og_line": "See if your DNS change has reached resolvers worldwide",
   "answer": "DNS propagation is not a push: resolvers around the world simply keep the old answer until its TTL runs out, so a change becomes visible everywhere after at most the old TTL (plus, for nameserver changes, the delegation TTL, often 48 hours). This tool asks 18 public resolvers, including ones in India, and compares each answer with the authoritative nameserver.",
   "inputs": "A host name and a record type: A, AAAA, CNAME, MX, NS, TXT, SOA or PTR.",
@@ -30,12 +30,12 @@
     ]}
   ],
   "faq": [
+    ["How do I check DNS propagation?", "Enter the host name, pick the record type and press Check. The checker asks 18 public resolvers and the authoritative nameserver and marks every resolver that already returns the new value. Developers can run the same check with POST @API@/dns/propagation; the rate limit is @RATE@ requests per minute per IP."],
     ["How long does DNS propagation take?", "Usually minutes to a few hours, and at most as long as the old TTL. Nameserver changes can take up to 48 hours because the delegation is cached with a long TTL. Lower the TTL a day before you plan a change."],
     ["Why do some resolvers show the old value?", "They still hold the previous record in cache until its TTL expires. Resolvers that never cached the record return the new value immediately."],
     ["Which resolvers are checked?", "18 public resolvers: Google, Cloudflare, Quad9, OpenDNS, Level3, Comodo, CleanBrowsing, AdGuard, Yandex, Hurricane Electric, plus region-labelled anycast nodes for India, Singapore, Germany, Australia, Brazil, Japan and the USA, and the authoritative nameserver of the zone."],
     ["What does 'propagated X of Y' mean?", "X of the Y resolvers returned exactly the same record set as the authoritative nameserver. A resolver that disagrees is shown in amber."],
-    ["Can I speed up propagation?", "Not after the change. You can only lower the TTL before it. Flushing your own computer's DNS cache helps you see the change, but it does not change what other resolvers hold."],
-    ["Is there an API?", "Yes: POST @API@/dns/propagation with JSON {\"name\": \"example.com\", \"type\": \"A\"}. The rate limit is @RATE@ requests per minute per IP."]
+    ["Can I speed up propagation?", "Not after the change. You can only lower the TTL before it. Flushing your own computer's DNS cache helps you see the change, but it does not change what other resolvers hold."]
   ],
   "related": [
     {"slug": "dns-lookup", "anchor": "Inspect all DNS records and nameservers of the domain"},
