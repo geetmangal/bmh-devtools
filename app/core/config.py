@@ -219,7 +219,7 @@ TOOLS = [
         "client_only": True,
     },
     {
-        "slug": "dns-propagation-checker", "lastmod": "2026-10-25", "name": "DNS Propagation Checker",
+        "slug": "dns-propagation-checker", "lastmod": "2026-12-01", "name": "DNS Propagation Checker",
         "short": "Check whether your DNS record has propagated to public resolvers worldwide, including India.",
         "category": "dns", "icon": "dns", "accepts": ["domain", "host"], "heavy": False, "embeddable": True,
         "badge": "popular",
