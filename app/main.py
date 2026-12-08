@@ -265,7 +265,102 @@ def _tool(slug: str) -> dict:
 
 CATEGORY_LABEL = {c["key"]: c["label"] for c in CATEGORIES}
 UTILITY_APPS = {"subnet-calculator", "port-checker", "email-header-analyzer"}  # UtilitiesApplication; the rest are DeveloperApplication
-PUBLISHER = {"@type": "Organization", "name": "BookMyHost", "url": "https://bookmyhost.com"}
+# Same Organization node the storefront emits (https://bookmyhost.com/pricing), copied verbatim so both
+# sites describe one entity under one @id. Keep in step with the storefront if it changes.
+ORGANIZATION = {
+    "@type": "Organization",
+    "@id": "https://bookmyhost.com/#organization",
+    "name": "BookMyHost Cloud",
+    "alternateName": "BookMyHost",
+    "description": "BookMyHost is an Indian cloud provider: hourly-billed VPS, Kubernetes, S3 and app hosting from Noida, priced in INR with GST invoices.",
+    "legalName": "Blazing Bullet Private Limited",
+    "url": "https://bookmyhost.com",
+    "sameAs": [
+        "https://www.linkedin.com/company/bookmyhost/"
+    ],
+    "foundingDate": "2023-08-29",
+    "telephone": "+918065531111",
+    "address": {
+        "@type": "PostalAddress",
+        "streetAddress": "D-62, Phase 2, Sector 80",
+        "addressLocality": "Noida",
+        "addressRegion": "Uttar Pradesh",
+        "postalCode": "201305",
+        "addressCountry": "IN"
+    },
+    "hasMerchantReturnPolicy": {
+        "@type": "MerchantReturnPolicy",
+        "@id": "https://bookmyhost.com/#return-policy",
+        "applicableCountry": [
+            "IN",
+            "BT",
+            "LK",
+            "NP",
+            "BD",
+            "MV",
+            "TH"
+        ],
+        "returnPolicyCategory": "https://schema.org/MerchantReturnFiniteReturnWindow",
+        "merchantReturnDays": 7,
+        "refundType": "https://schema.org/FullRefund",
+        "returnFees": "https://schema.org/FreeReturn",
+        "merchantReturnLink": "https://bookmyhost.com/money-back-guarantee"
+    },
+    "taxID": "09AALCB8905B1ZO",
+    "areaServed": [
+        {
+            "@type": "Country",
+            "name": "India",
+            "identifier": "IN"
+        },
+        {
+            "@type": "Country",
+            "name": "Bhutan",
+            "identifier": "BT"
+        },
+        {
+            "@type": "Country",
+            "name": "Sri Lanka",
+            "identifier": "LK"
+        },
+        {
+            "@type": "Country",
+            "name": "Nepal",
+            "identifier": "NP"
+        },
+        {
+            "@type": "Country",
+            "name": "Bangladesh",
+            "identifier": "BD"
+        },
+        {
+            "@type": "Country",
+            "name": "Maldives",
+            "identifier": "MV"
+        },
+        {
+            "@type": "Country",
+            "name": "Thailand",
+            "identifier": "TH"
+        },
+        {
+            "@type": "Place",
+            "name": "Worldwide"
+        }
+    ],
+    "contactPoint": {
+        "@type": "ContactPoint",
+        "contactType": "customer support",
+        "email": "support@bookmyhost.com",
+        "telephone": "+918065531111",
+        "areaServed": "IN",
+        "availableLanguage": [
+            "en",
+            "hi"
+        ]
+    }
+}
+PUBLISHER = {"@id": ORGANIZATION["@id"]}
 OG_W, OG_H = 1200, 630
 
 
@@ -282,7 +377,7 @@ def _related(c: dict) -> list[dict]:
 
 
 def _json_ld(slug: str | None, c: dict, url: str) -> str:
-    """One @graph per page. Tool pages: WebApplication + FAQPage + BreadcrumbList. Hub: CollectionPage + ItemList + FAQPage
+    """One @graph per page, always with the Organization node. Tool pages: WebApplication + FAQPage + BreadcrumbList. Hub: CollectionPage + ItemList + FAQPage
     + BreadcrumbList. No ratings or review counts: nothing here is invented."""
     home = {"@type": "ListItem", "position": 1, "name": "BookMyHost", "item": "https://bookmyhost.com/"}
     hub_url = f"{BASE_URL}{TOOLS_PREFIX}/"
@@ -314,6 +409,7 @@ def _json_ld(slug: str | None, c: dict, url: str) -> str:
             {"@type": "BreadcrumbList", "@id": f"{url}#breadcrumb", "itemListElement": [home, {**tools_crumb, "item": url}]},
         ]
     # "</" must never appear raw inside the JSON-LD <script> block.
+    nodes.append(ORGANIZATION)
     return json.dumps({"@context": "https://schema.org", "@graph": nodes}, ensure_ascii=False).replace("</", "<\\/")
 
 

@@ -131,13 +131,13 @@ async def test_hub_renders_answer_and_related(client):
 async def test_tool_json_ld(client, slug):
     t = (await client.get(f"/tools/{slug}")).text
     g = graph(t)
-    assert sorted(n["@type"] for n in g) == ["BreadcrumbList", "FAQPage", "WebApplication"]
+    assert sorted(n["@type"] for n in g) == ["BreadcrumbList", "FAQPage", "Organization", "WebApplication"]
     url = f"https://bookmyhost.com/tools/{slug}"
     app_ = next(n for n in g if n["@type"] == "WebApplication")
     tool = next(x for x in TOOLS if x["slug"] == slug)
     assert app_["url"] == url and app_["name"] == tool["name"] and app_["operatingSystem"] == "Any"
     assert app_["applicationCategory"] in ("DeveloperApplication", "UtilitiesApplication")
-    assert app_["isAccessibleForFree"] is True and app_["publisher"]["name"] == "BookMyHost"
+    assert app_["isAccessibleForFree"] is True and app_["publisher"] == {"@id": "https://bookmyhost.com/#organization"}
     assert app_["offers"] == {"@type": "Offer", "price": "0", "priceCurrency": "INR"}
     faq = next(n for n in g if n["@type"] == "FAQPage")
     assert [q["name"] for q in faq["mainEntity"]] == [q for q, _ in content_mod.load(slug)["faq"]]
@@ -151,11 +151,21 @@ async def test_tool_json_ld(client, slug):
 
 async def test_hub_json_ld(client):
     g = graph((await client.get("/tools/")).text)
-    assert sorted(n["@type"] for n in g) == ["BreadcrumbList", "CollectionPage", "FAQPage", "ItemList"]
+    assert sorted(n["@type"] for n in g) == ["BreadcrumbList", "CollectionPage", "FAQPage", "ItemList", "Organization"]
     items = next(n for n in g if n["@type"] == "ItemList")["itemListElement"]
     assert sorted(i["url"] for i in items) == sorted(f"https://bookmyhost.com/tools/{s}" for s in SLUGS)
     assert [i["position"] for i in items] == list(range(1, len(TOOLS) + 1))
     assert "AggregateRating" not in json.dumps(g)
+
+
+async def test_every_page_has_index_follow_robots_and_the_storefront_organization(client):
+    """SEO audit check 3: meta robots index,follow and an Organization node (same @id as the storefront)."""
+    for slug in SLUGS + [None]:
+        t = (await client.get(f"/tools/{slug}" if slug else "/tools/")).text
+        assert meta(t, "robots") == "index,follow", slug
+        org = [n for n in graph(t) if n["@type"] == "Organization"]
+        assert len(org) == 1 and org[0] == main_mod.ORGANIZATION, slug
+        assert org[0]["@id"] == "https://bookmyhost.com/#organization" and org[0]["url"] == "https://bookmyhost.com"
 
 
 async def test_titles_and_descriptions_are_unique_and_within_limits(client):

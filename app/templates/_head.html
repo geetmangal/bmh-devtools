@@ -3,7 +3,7 @@
 <title>{{ title }}</title>
 <meta name="description" content="{{ description }}">
 <link rel="canonical" href="{{ canonical }}">
-{% if noindex %}<meta name="robots" content="noindex,follow">{% endif %}
+<meta name="robots" content="{% if noindex %}noindex,follow{% else %}index,follow{% endif %}">
 <meta property="og:title" content="{{ title }}">
 <meta property="og:description" content="{{ description }}">
 <meta property="og:url" content="{{ canonical }}">
