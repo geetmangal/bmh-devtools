@@ -22,7 +22,7 @@
 {% if llms_links %}<link rel="alternate" type="text/plain" href="{{ base_url }}{{ prefix }}/llms.txt" title="llms.txt">
 <link rel="alternate" type="text/plain" href="{{ base_url }}{{ prefix }}/llms-full.txt" title="llms-full.txt">
 {% endif %}
-<meta name="color-scheme" content="light dark">
+<meta name="color-scheme" content="light">
 <script type="application/ld+json" nonce="{{ csp_nonce }}">{{ schema_json | safe }}</script>
 <script type="application/json" id="glossary" nonce="{{ csp_nonce }}">{{ glossary_json | safe }}</script>
 <script type="application/json" id="toolbox-config" nonce="{{ csp_nonce }}">{{ toolbox_json | safe }}</script>
