@@ -11,18 +11,17 @@ const root = document.documentElement;
 
 // ---------- theme ----------
 function applyThemeUi() {
-  const dark = root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+  const dark = root.dataset.theme === 'dark';
   $$('[data-theme-toggle]').forEach((b) => b.setAttribute('aria-pressed', String(dark)));
   $$('[data-theme-icon]').forEach((i) => { i.classList.toggle('hidden', (i.dataset.themeIcon === 'sun') !== dark); });
 }
 function initTheme() {
   applyThemeUi();
   $$('[data-theme-toggle]').forEach((b) => b.addEventListener('click', () => {
-    const dark = root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+    const dark = root.dataset.theme === 'dark';
     const next = dark ? 'light' : 'dark';
     root.dataset.theme = next; store.set('localStorage', 'bmh-theme', next); applyThemeUi();
   }));
-  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyThemeUi);
 }
 
 // ---------- command bar ----------

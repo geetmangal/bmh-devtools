@@ -9,20 +9,13 @@
 @layer base {
   :root {
     color-scheme: light;
-    --accent: #2f5bff; --accent-ink: #ffffff; --accent-soft: rgba(47, 91, 255, .10);
-    --bg: #f5f7fb; --surface: #ffffff; --surface2: #eef2f9; --line: #dbe2ee; --ink: #0f172a; --mute: #536075;
-    --ok: #0b7a3b; --ok-bg: #e3f6ea; --warn: #8a5a00; --warn-bg: #fff3d6; --bad: #b3261e; --bad-bg: #fde8e6;
-    --shadow: 0 1px 2px rgba(15, 23, 42, .06), 0 4px 16px rgba(15, 23, 42, .04);
+    /* BookMyHost light theme (tokens from storefront-v5): cream canvas, white cards, burnt-orange action. */
+    --accent: #c2410c; --accent-ink: #ffffff; --accent-soft: rgba(194, 65, 12, .09); --accent-hover: #9f340a;
+    --bg: #fcf8f1; --surface: #ffffff; --surface2: #f7f1e9; --line: #e3d8c9; --ink: #2b1b12; --mute: #66574c;
+    --ok: #0f6a3a; --ok-bg: #e7f3eb; --warn: #8a5300; --warn-bg: #fdf0d6; --bad: #b42318; --bad-bg: #fdf0ee;
+    --shadow: 0 1px 2px rgba(43, 27, 18, .05), 0 4px 16px rgba(43, 27, 18, .04);
   }
-  @media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) {
-      color-scheme: dark;
-      --accent-soft: rgba(110, 140, 255, .16);
-      --bg: #0a0f1d; --surface: #111a2e; --surface2: #17223a; --line: #25314d; --ink: #e8edf7; --mute: #94a1b9;
-      --ok: #4ade80; --ok-bg: rgba(74, 222, 128, .12); --warn: #fbbf24; --warn-bg: rgba(251, 191, 36, .12);
-      --bad: #f87171; --bad-bg: rgba(248, 113, 113, .13); --shadow: 0 1px 2px rgba(0, 0, 0, .4);
-    }
-  }
+  /* Dark is opt-in only (explicit toggle or embed theme=dark); the OS setting no longer switches it. */
   :root[data-theme="dark"] {
     color-scheme: dark;
     --accent-soft: rgba(110, 140, 255, .16);
@@ -49,11 +42,18 @@
 @layer components {
   .card { background: var(--surface); border: 1px solid var(--line); border-radius: 1rem; box-shadow: var(--shadow); }
   .card-flat { background: var(--surface2); border: 1px solid var(--line); border-radius: .75rem; }
-  .btn { background: var(--accent); color: var(--accent-ink); font-weight: 600; border-radius: .6rem; padding: .6rem 1.1rem; font-size: .95rem; line-height: 1.2; cursor: pointer; border: 1px solid transparent; }
-  .btn:hover { filter: brightness(1.08); text-decoration: none; }
+  .btn { white-space: nowrap; background: var(--accent); color: var(--accent-ink); font-weight: 600; border-radius: .6rem; padding: .6rem 1.1rem; font-size: .95rem; line-height: 1.2; cursor: pointer; border: 1px solid transparent; }
+  .btn:hover { background: var(--accent-hover); text-decoration: none; }
+  .btn-ghost:hover { background: var(--surface2); }
   .btn:disabled { opacity: .55; cursor: wait; }
   .btn-ghost { background: var(--surface); color: var(--ink); border: 1px solid var(--line); font-weight: 500; }
-  .btn-ghost:hover { border-color: var(--accent); filter: none; }
+  .btn-ghost:hover { border-color: var(--accent); }
+  .brand-tag { font-size: .7rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--accent); background: var(--accent-soft); border-radius: 999px; padding: .1rem .5rem; }
+  .navlink { color: var(--ink); font-weight: 500; font-size: .9rem; padding: .35rem .5rem; border-radius: .5rem; white-space: nowrap; }
+  .navlink:hover { background: var(--surface2); text-decoration: none; color: var(--accent); }
+  main, .card, .card-flat, .tile, pre, td, th, dd { overflow-wrap: anywhere; }
+  pre, .pg-wrap, .xtabs { max-width: 100%; }
+  .table-scroll, .overflow-x-auto { max-width: 100%; }
   .btn-sm { padding: .35rem .7rem; font-size: .8rem; }
   .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; }
   .st-ok { color: var(--ok); } .st-warn { color: var(--warn); } .st-bad { color: var(--bad); } .st-mute { color: var(--mute); }
@@ -145,7 +145,7 @@
   .footdir ul a { color: var(--mute); }
   .footdir ul a:hover { color: var(--accent); }
   @media (prefers-reduced-motion: reduce) { .palette, .palette * { transition: none !important; animation: none !important; } .sibrail { scroll-behavior: auto; } }
-  .hero-glow { background: radial-gradient(60rem 18rem at 50% -8rem, var(--accent-soft), transparent 70%); }
+  .hero-glow { background: var(--bg); }
 
   /* embed */
   html[data-embed] body { background: transparent; }
