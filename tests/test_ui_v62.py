@@ -295,5 +295,6 @@ async def test_look_files_do_not_change_todays_build_id():
     assert "templates_v62" not in tw and "static_v62" not in tw  # tools.css stays byte-identical
 
 
-def test_compose_passes_the_switch_off_by_default():
-    assert "TOOLS_UI_V62: ${TOOLS_UI_V62:-off}" in (ROOT / "docker-compose.yml").read_text()
+def test_compose_ships_the_look_as_preview_never_on():
+    # Production shows today's pages; the new look needs ?look=v62. Going public is a separate decision.
+    assert "TOOLS_UI_V62: ${TOOLS_UI_V62:-preview}" in (ROOT / "docker-compose.yml").read_text()
