@@ -43,11 +43,17 @@ GROUP_PICTURES = {"email": "s-mail", "dns": "s-dns", "web": "s-web", "network": 
 CALC_PICTURES = {"cloud-cost-gst-calculator": "s-wallet", "vps-sizing-calculator": "s-vps", "noida-latency-test": "s-network"}
 
 
+# Set here, not guessed: the slim production image has no system type list and sent webp and woff2 as text/plain.
+FILE_TYPES = {".webp": "image/webp", ".woff2": "font/woff2", ".css": "text/css; charset=utf-8",
+              ".txt": "text/plain; charset=utf-8"}
+
+
 def _asset_build() -> str:
     digest = hashlib.sha256()
     for f in sorted(p for p in ASSETS.rglob("*") if p.is_file()):
         digest.update(f.relative_to(ASSETS).as_posix().encode() + b"\0")
         digest.update(f.read_bytes())
+    digest.update(repr(sorted(FILE_TYPES.items())).encode())  # answers are cached for a year: new types, new URLs
     return digest.hexdigest()[:12]
 
 
@@ -92,7 +98,11 @@ class LookFiles(StaticFiles):
     async def get_response(self, path, scope):
         if MODE == "off" and scope["method"] in ("GET", "HEAD"):
             raise HTTPException(status_code=404)
-        return await super().get_response(path, scope)
+        response = await super().get_response(path, scope)
+        kind = FILE_TYPES.get(Path(path).suffix)
+        if kind and response.status_code in (200, 206):
+            response.headers["content-type"] = kind
+        return response
 
 
 def make_templates(current: Jinja2Templates) -> Jinja2Templates:
