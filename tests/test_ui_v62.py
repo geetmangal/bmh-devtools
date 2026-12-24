@@ -298,3 +298,20 @@ async def test_look_files_do_not_change_todays_build_id():
 def test_compose_ships_the_look_as_preview_never_on():
     # Production shows today's pages; the new look needs ?look=v62. Going public is a separate decision.
     assert "TOOLS_UI_V62: ${TOOLS_UI_V62:-preview}" in (ROOT / "docker-compose.yml").read_text()
+
+
+@pytest.mark.parametrize("pattern,kind", [("img/*.webp", "image/webp"), ("fonts/*.woff2", "font/woff2"), ("look.css", "text/css; charset=utf-8")])
+async def test_look_files_name_their_type_without_a_system_type_list(client, monkeypatch, pattern, kind):
+    # python:3.12-slim has no /etc/mime.types: webp and woff2 went out as text/plain on 24 Dec 2026.
+    import starlette.responses
+    mode(monkeypatch, "preview")
+    monkeypatch.setattr(starlette.responses, "guess_type", lambda *a, **k: (None, None))
+    files = sorted(look.ASSETS.glob(pattern))
+    assert files
+    for f in files:
+        r = await client.get(look.asset_url(f.relative_to(look.ASSETS).as_posix()))
+        assert r.status_code == 200 and r.headers["content-type"] == kind, f.name
+
+
+def test_every_look_file_has_a_known_type():
+    assert {f.suffix for f in look.ASSETS.rglob("*") if f.is_file()} <= set(look.FILE_TYPES)
