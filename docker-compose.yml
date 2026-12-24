@@ -17,6 +17,8 @@ services:
       BMH_TOOLS_PREFIX: /tools
       BMH_TOOLS_BIND: 127.0.0.1
       BMH_TOOLS_RATE_PER_MIN: "30"
+      # V6.2 look: off | preview (default here: ?look=v62 sets a cookie, ?look=old clears it) | on (public: owner decides).
+      TOOLS_UI_V62: ${TOOLS_UI_V62:-preview}
       # SSRF block list on top of all private/reserved ranges: gateway, this host, CloudStack VR.
       # Looking glass / network tools (defaults shown; per-IP limits per minute, global concurrent runs).
       BMH_TOOLS_LG_RATE_PER_MIN: "6"
