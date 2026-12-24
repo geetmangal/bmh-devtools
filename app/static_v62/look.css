@@ -40,6 +40,7 @@
   --hollow: inset 0 2px 5px rgba(0, 0, 0, .4);
 }
 :root[data-theme="dark"]:not([style*="--accent"]) { --accent-ink: #2B1B12; }
+:root[data-theme="dark"] .bg-accent.text-white:not([data-mode-btn]) { color: var(--accent-ink); }
 
 /* 3. Base: one cream floor with soft light spots, no bands */
 html { min-height: 100%; }
@@ -49,6 +50,7 @@ body { font-family: var(--font); background: radial-gradient(60rem 40rem at 74% 
 h1, h2, h3 { line-height: 1.2; letter-spacing: -.015em; text-wrap: balance; }
 h1 { letter-spacing: -.02em; }
 a { text-underline-offset: .2em; }
+main p a:not(.btn) { text-decoration: underline; }
 :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 .v6-wrap { width: min(100% - 2.5rem, 72rem); margin-inline: auto; }
 @media (min-width: 900px) { .v6-wrap { width: min(100% - 5rem, 72rem); } }
@@ -79,6 +81,8 @@ select { -webkit-appearance: none; appearance: none; padding-right: 2.5rem; back
 /* 6. Cards, tiles, chips, tabs */
 .card { background: var(--clay); border: 0; border-radius: var(--r-card); box-shadow: var(--edge), var(--raise-1); }
 form.card, fieldset.card, [data-direct-answer] { box-shadow: var(--edge), var(--raise-2); }
+fieldset.card > legend { float: left; width: 100%; padding: 0; }
+fieldset.card > legend + * { clear: left; }
 .card-flat { background: var(--surface2); border: 0; border-radius: var(--r-control); box-shadow: var(--hollow); }
 .tile { background: var(--surface); border-radius: var(--r-control); box-shadow: var(--raise-1); }
 .chip, .chip-cat, .chip-link { border: 0; background: var(--clay); box-shadow: var(--edge), var(--raise-1); font-weight: 600; }
@@ -113,7 +117,7 @@ pre.snippet { background: #2B1B12; color: #F6E9D8; border: 0; border-radius: var
 .v6-top .navlink:hover { background: var(--sunken); color: var(--ink); }
 .v6-nav, .v6-deploy { display: none; }
 .v6-login { margin-left: auto; }
-.v6-menu summary { list-style: none; }
+.v6-menu summary { display: inline-flex; list-style: none; }
 .v6-menu summary::-webkit-details-marker { display: none; }
 .v6-panel { position: absolute; left: 0; right: 0; top: 4.25rem; display: grid; gap: .25rem; padding: 1.25rem; background: var(--clay); box-shadow: var(--edge), var(--raise-2); border-radius: 0 0 var(--r-card) var(--r-card); }
 .v6-tools { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; padding-block: .25rem .5rem; font-size: .875rem; }
@@ -166,6 +170,7 @@ pre.snippet { background: #2B1B12; color: #F6E9D8; border: 0; border-radius: var
 .tool-card-head .tool-card-icon { align-self: center; }
 .v6-way.tool-card { display: grid; grid-template-columns: 7rem minmax(0, 1fr); gap: .75rem; align-items: center; padding-left: .5rem; }
 .v6-way-text { display: flex; flex-direction: column; gap: .25rem; min-width: 0; }
+@media (min-width: 480px) { .v6-way.tool-card { display: flex; align-items: stretch; padding: 1rem; } .v6-way .v6-wpic { width: 12rem; align-self: center; } }
 
 /* 10. Footer: the brown rail, in both themes */
 .v6-foot { --ink: #F3E3D0; --mute: #D5BFA9; --accent: #FFD9A8; --line: #4A3325; background: #2B1B12; color: var(--ink); border-radius: 2.2rem 2.2rem 0 0; padding-block: 2rem 2.5rem; margin-top: 2rem; }
