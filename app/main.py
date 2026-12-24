@@ -20,7 +20,7 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
 from app import content as content_mod
-from app import llms
+from app import llms, look
 from app.api import bgp, dns, health, http_check, lookingglass, mail, pass_, portcheck, rdns, smtp, subnet, whois
 from app.api import dnsbl as dnsbl_api
 from app.core import config, cooldown, turnstile
@@ -80,6 +80,8 @@ def _compute_build() -> str:
 
 BUILD = _compute_build()
 VERSIONED_PREFIX = f"{STATIC_PREFIX}/v/{BUILD}"  # every module, stylesheet and image is served from here, immutable
+# The V6.2 look files (answered only when the switch is not off) come before the plain mount, which would shadow them.
+app.mount(look.URL_PREFIX, look.LookFiles(directory=look.ASSETS), name="static_look")
 # Mount order matters: the versioned mount must be tried before the plain /tools/static mount (which still serves the
 # same files unversioned, with a short cache, for old bookmarks and for crawlers that fetch OG images).
 app.mount(VERSIONED_PREFIX, StaticFiles(directory=ROOT / "static"), name="static_versioned")
@@ -150,6 +152,7 @@ templates.env.globals.update(site_name=SITE_NAME, base_url=BASE_URL, prefix=TOOL
                              glossary_json=GLOSSARY_JSON, toolbox_json=TOOLBOX_JSON, tool_groups=_tool_groups(),
                              categories=CATEGORIES, calculators=CALCULATORS, embed_base=EMBED_BASE_URL,
                              quick_starts=QUICK_STARTS, category_siblings=_category_siblings)
+look_templates = look.make_templates(templates)  # after the globals: it copies them
 
 CF = "https://challenges.cloudflare.com"  # Turnstile
 PAGE_CSP = ("default-src 'none'; script-src 'self' 'nonce-{nonce}' " + CF + "; style-src 'self'; style-src-attr 'unsafe-inline'; "
@@ -246,7 +249,7 @@ async def security_headers(request: Request, call_next):
             h["Content-Security-Policy"] = DOCS_CSP.format(nonce=nonce)
         else:
             h["Content-Security-Policy"] = API_CSP
-    elif path.startswith(VERSIONED_PREFIX + "/"):
+    elif path.startswith((VERSIONED_PREFIX + "/", look.URL_PREFIX + "/")):
         h["Cache-Control"] = "public, max-age=31536000, immutable" if resp.status_code in (200, 304) else "no-store"
     elif path.startswith(STATIC_PREFIX + "/"):
         h["Cache-Control"] = "public, max-age=300" if resp.status_code in (200, 304) else "no-store"
@@ -419,7 +422,8 @@ def _render(request: Request, template: str, slug: str | None, **ctx) -> HTMLRes
     c = content_mod.load(slug or content_mod.HUB)
     ctx.setdefault("title", c["title"])
     ctx.setdefault("description", c["description"])
-    return templates.TemplateResponse(request, template, {
+    new = look.wants_new(request)
+    return look.finish(request, (look_templates if new else templates).TemplateResponse(request, template, {
         "tool": tool, "canonical": url, "faq": c["faq"], "content": c, "related": _related(c), "schema_json": _json_ld(slug, c, url),
         "layout": "shell.html", "embed": False, "noindex": bool(request.query_params.get("q")),
         "og_image": og_image_url(slug), "og_alt": f"{tool['name'] if tool else 'Free developer tools'} - {SITE_NAME}",
@@ -427,7 +431,7 @@ def _render(request: Request, template: str, slug: str | None, **ctx) -> HTMLRes
         "turnstile_sitekey": config.TURNSTILE_SITEKEY if turnstile.enabled() else "",
         "tool_url": f"{EMBED_BASE_URL}{TOOLS_PREFIX}/{slug}" if slug else "",
         "csp_nonce": request.state.csp_nonce, **ctx,
-    })
+    }), new)
 
 
 @app.get(TOOLS_PREFIX, include_in_schema=False)
@@ -488,14 +492,15 @@ async def embed_page(request: Request, slug: str, theme: str = "auto", accent: s
     host = clean_host(request.headers.get("referer"))
     note_embed_referrer(host)
     tool_url = f"{EMBED_BASE_URL}{TOOLS_PREFIX}/{slug}"
-    return templates.TemplateResponse(request, _EMBED_TEMPLATES[slug], {
+    new = look.wants_new(request)
+    return look.finish(request, (look_templates if new else templates).TemplateResponse(request, _EMBED_TEMPLATES[slug], {
         "tool": tool, "canonical": f"{BASE_URL}{TOOLS_PREFIX}/{slug}", "faq": [], "layout": "embed.html", "embed": True,
         "title": f"{tool['name']} | BookMyHost", "description": tool["short"], "schema_json": "[]",
         "noindex": True, "page": PAGES.get(slug), "content": None, "related": [], "og_image": "", "llms_links": False, "theme": theme, "accent": accent, "compact": compact == "1", "embed_host": host or "",
         "powered_href": f"{tool_url}?utm_source={host or 'embed'}&utm_medium=widget&utm_campaign=tools-embed",
         "turnstile_sitekey": config.TURNSTILE_SITEKEY if turnstile.enabled() else "", "tool_url": tool_url,
         "guide_url": RDNS_GUIDE_URL if RDNS_GUIDE_PUBLISHED else None, "csp_nonce": request.state.csp_nonce,
-    })
+    }), new)
 
 
 @app.get(f"{TOOLS_PREFIX}/embed.js", include_in_schema=False)

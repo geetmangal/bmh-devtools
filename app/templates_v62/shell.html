@@ -1,0 +1,191 @@
+{% from "_icons.html" import icon %}{% from "_pic.html" import shot %}<!doctype html>
+{# V6.2 shell. A copy of templates/shell.html with the storefront header, footer and a picture beside the title;
+   tests/test_ui_v62.py checks that words, links, ids, fields and data stay the same, so change both together. #}
+<html lang="en" data-mode="beginner" data-look="v62">
+<head>
+{% include "_head.html" %}
+<script nonce="{{ csp_nonce }}">(function(){try{var d=document.documentElement,t=localStorage.getItem('bmh-theme');if(t==='dark')d.dataset.theme=t;if(localStorage.getItem('bmh-mode')==='expert')d.dataset.mode='expert';}catch(e){}})();</script>
+</head>
+<body class="min-h-screen flex flex-col" data-turnstile-sitekey="{{ turnstile_sitekey }}"{% if tool %} data-tool-slug="{{ tool.slug }}"{% endif %}>
+<a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 btn">Skip to content</a>
+<header class="v6-top no-print">
+  <div class="v6-wrap v6-bar">
+    <a href="{{ prefix }}/" class="v6-logo" aria-label="BookMyHost Toolbox home">
+      <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><path fill="#F15A0A" stroke="#F15A0A" stroke-width="2.4" stroke-linejoin="round" d="M16 3.9 26.8 10v12L16 28.1 5.2 22V10z"/><g fill="#fff"><rect x="10" y="9.2" width="2.8" height="13.6" rx="1.3"/><rect x="12.4" y="12.5" width="9.4" height="3.3" rx="1.65"/><circle cx="15.7" cy="12.2" r="2.75"/><circle cx="19.5" cy="12.7" r="2.35"/><rect x="12.4" y="17" width="9.4" height="5.8" rx="2.9"/></g><rect x="14.7" y="19.2" width="3.6" height="1.4" rx=".7" fill="#F15A0A"/></svg>
+      <span class="hidden min-[400px]:inline">BookMyHost </span><span class="brand-tag">Toolbox</span>
+    </a>
+    <nav class="v6-nav" aria-label="BookMyHost site">
+      <a class="navlink" href="https://bookmyhost.com/build">Servers</a>
+      <a class="navlink" href="https://bookmyhost.com/pricing">Pricing</a>
+      <a class="navlink" href="https://bookmyhost.com/contact">Support</a>
+      <a class="navlink" href="https://bookmyhost.com/guides">Documentation</a>
+    </nav>
+    <a class="navlink v6-login" href="https://my.bookmyhost.com/login">Login</a>
+    <a class="btn v6-deploy" href="https://bookmyhost.com/build">Deploy a Server</a>
+    <details class="v6-menu">
+      <summary class="btn btn-ghost"><svg width="20" height="14" viewBox="0 0 20 14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M1 1.5h18M1 7h18M1 12.5h18"/></svg>Menu</summary>
+      <nav class="v6-panel" aria-label="BookMyHost site menu">
+        <a class="navlink" href="https://bookmyhost.com/build">Servers</a>
+        <a class="navlink" href="https://bookmyhost.com/pricing">Pricing</a>
+        <a class="navlink" href="https://bookmyhost.com/contact">Support</a>
+        <a class="navlink" href="https://bookmyhost.com/guides">Documentation</a>
+        <a class="btn" href="https://bookmyhost.com/build">Deploy a Server</a>
+      </nav>
+    </details>
+  </div>
+  <div class="v6-wrap v6-tools">
+    <button type="button" class="btn btn-ghost btn-sm max-sm:hidden" data-palette-open aria-haspopup="dialog" title="Browse all tools">{{ icon("grid") }}<span class="hidden sm:inline">All tools</span><span class="sr-only sm:hidden">All tools</span></button>
+    <button type="button" class="btn btn-ghost btn-sm palette-trigger" data-palette-open aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K" title="Search tools (Ctrl K)">{{ icon("search") }}<span class="hidden sm:inline">Search tools</span><span class="sr-only sm:hidden">Search tools</span><kbd class="kbd hidden md:inline">Ctrl K</kbd></button>
+    <div class="ml-auto flex items-center gap-2 sm:gap-3 text-sm">
+      <div class="inline-flex rounded-lg border border-line overflow-hidden" role="group" aria-label="Detail level">
+        <button type="button" class="px-2 sm:px-2.5 py-1 text-xs sm:text-sm" data-mode-btn="beginner" aria-pressed="true">Beginner</button>
+        <button type="button" class="px-2 sm:px-2.5 py-1 text-xs sm:text-sm" data-mode-btn="expert" aria-pressed="false">Expert</button>
+      </div>
+      <button type="button" class="btn btn-ghost btn-sm" data-theme-toggle aria-label="Switch between light and dark theme" aria-pressed="false" title="Toggle theme"><span data-theme-icon="moon">{{ icon("moon") }}</span><span class="hidden" data-theme-icon="sun">{{ icon("sun") }}</span></button>
+      <a href="{{ api }}/docs" class="hidden sm:inline text-mute whitespace-nowrap v6-docs">API docs</a>
+    </div>
+  </div>
+</header>
+
+{# Hub = the page rendered with tool=None. Only the hub gets the omnibox band; tool pages get breadcrumb + sibling rail. #}
+{% set pic = picture(group_pictures.get(tool.category)) if tool else picture(hub_picture) %}
+{% if tool is none %}
+<section class="hero-glow no-print">
+  <div class="v6-wrap v6-hero{% if pic %} has-pic{% endif %}">
+    <div class="v6-text">
+    {% block hero %}{% endblock %}
+    <form id="cmdbar" class="cmdbar" role="search" action="{{ prefix }}/" method="get" autocomplete="off">
+      <label for="cmd-input" class="sr-only">Enter an IP address, prefix, ASN, domain, email address or URL</label>
+      <input id="cmd-input" name="q" type="text" class="mono" placeholder="8.8.8.8, example.com, AS13335, 1.1.1.0/24, you@example.com or mx:example.com" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="cmd-hint" value="{{ request.query_params.get('q', '') }}">
+      <button type="submit" class="btn">Run</button>
+    </form>
+    <div class="mt-3 flex flex-wrap items-center gap-2 min-h-[2rem]" id="cmd-chips" aria-live="polite"></div>
+    <details class="mt-1 text-xs text-mute cmd-shortcuts">
+      <summary class="cursor-pointer">Shortcuts</summary>
+      <p id="cmd-hint" class="mt-1">We detect what you typed and suggest the right tool. Prefixes: <span class="mono">mx: spf: dmarc: dkim: blacklist: smtp: health: asn: trace: ping: whois: dns: ports: ssl: bimi: mtasts: headers: myip</span></p>
+    </details>
+    </div>
+    {{ shot(pic, "v6-shot", "(min-width: 900px) 420px, 224px") }}
+  </div>
+</section>
+{% else %}
+{% set cat = (tool_groups | selectattr('key', 'equalto', tool.category) | list | first) %}
+<div class="no-print subhead">
+  <div class="v6-wrap pt-2.5">
+    <nav class="bc" aria-label="Breadcrumb">
+      <ol>
+        <li><a href="{{ prefix }}/">Tools</a></li>
+        <li><a href="{{ prefix }}/#cat-{{ tool.category }}">{{ cat.label if cat else tool.category }}</a></li>
+        <li><span aria-current="page">{{ tool.name }}</span></li>
+      </ol>
+    </nav>
+    {% set sibs = category_siblings(tool.slug) %}
+    {% if sibs | length > 1 %}
+    <nav class="tabrail sibrail mt-2" aria-label="{{ cat.label if cat else 'Related' }} tools">
+      <div class="tabs">
+      {% for it in sibs %}
+        <a class="tab" href="{{ prefix }}/{{ it.slug }}"{% if it.slug == tool.slug %} aria-current="page"{% endif %}>{{ icon(it.icon) }}<span>{{ it.name }}</span></a>
+      {% endfor %}
+      </div>
+    </nav>
+    {% endif %}
+  </div>
+</div>
+{% endif %}
+
+<main id="main" class="v6-wrap v6-main flex-1">
+{% set side = pic if tool else none %}
+<div class="v6-intro{% if side %} has-pic{% endif %}">
+<div class="v6-text">
+{% block intro %}{% endblock %}
+</div>
+{{ shot(side) }}
+</div>
+{% block content %}{% endblock %}
+{% block about %}{% endblock %}
+
+{% if content %}
+<section class="mt-12 max-w-3xl" id="guide" aria-label="Guide">
+  <div class="card p-5 mb-2" data-direct-answer>
+    <h2 class="text-sm font-bold uppercase tracking-wide text-mute mb-2">In short</h2>
+    <p class="leading-relaxed">{{ content.answer }}</p>
+  </div>
+  {% for s in content.sections %}
+  <h2 class="text-xl font-bold mt-8 mb-2">{{ s.h }}</h2>
+  {% for p in s.p %}<p class="text-mute leading-relaxed mt-2">{{ p }}</p>
+  {% endfor %}{% endfor %}
+  {% if related %}
+  <h2 class="text-xl font-bold mt-8 mb-2" id="related">Related tools</h2>
+  <ul class="grid gap-2 sm:grid-cols-2 text-sm" data-related>
+    {% for r in related %}<li class="card p-3"><a href="{{ r.url }}" class="font-semibold">{{ r.anchor }}</a><br><span class="text-mute">{{ r.name }}</span></li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+</section>
+{% endif %}
+
+{% if faq %}
+<section class="mt-12" id="faq">
+  <h2 class="text-xl font-bold mb-3">Frequently asked questions</h2>
+  <div class="space-y-2">
+  {% for q, a in faq %}
+    <details class="card p-4"><summary class="font-semibold">{{ q }}</summary><p class="mt-2 text-mute text-sm leading-relaxed">{{ a }}</p></details>
+  {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+{% if tool %}
+<section class="mt-10 card p-5 no-print" id="embed" data-slug="{{ tool.slug }}" data-name="{{ tool.name }}" data-tool-url="{{ tool_url }}" data-embed-base="{{ embed_base }}{{ prefix }}/embed/" data-embed-js="{{ embed_base }}{{ prefix }}/embed.js" data-local-base="{{ prefix }}/embed/">
+  <details id="embed-drawer">
+    <summary class="font-bold text-lg">Embed this tool on your site</summary>
+    <p class="text-sm text-mute mt-2">Paste the snippet into your docs, blog or wiki. It is free; the small link below the widget credits the tool.</p>
+    <div class="mt-4 grid gap-5 md:grid-cols-2">
+      <div class="space-y-3">
+        <div class="inline-flex rounded-lg border border-line overflow-hidden" role="group" aria-label="Snippet type">
+          <button type="button" class="px-3 py-1 text-sm" data-embed-kind="iframe" aria-pressed="true">Iframe widget</button>
+          <button type="button" class="px-3 py-1 text-sm" data-embed-kind="link" aria-pressed="false">Plain link</button>
+        </div>
+        <div class="grid grid-cols-3 gap-3 text-sm" data-embed-options>
+          <label>Theme<select id="embed-theme" class="mt-1"><option value="auto">Auto</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
+          <label>Accent<input id="embed-accent" type="color" value="#c2410c" class="mt-1"></label>
+          <label>Height (px)<input id="embed-height" type="number" min="240" max="1200" step="20" value="420" class="mt-1"></label>
+          <label class="col-span-3 flex items-center gap-2"><input id="embed-script" type="checkbox" checked> Include auto-resize script</label>
+        </div>
+        <pre class="snippet mono" id="embed-snippet" tabindex="0" aria-label="Embed code"></pre>
+        <button class="btn btn-sm" type="button" id="embed-copy">Copy snippet</button>
+      </div>
+      <div data-embed-options>
+        <div class="text-xs font-semibold uppercase tracking-wide text-mute mb-2">Live preview</div>
+        <iframe id="embed-preview" title="Embed preview" class="w-full rounded-xl border border-line bg-bg" style="min-height:420px" loading="lazy" data-bmh-tool="{{ tool.slug }}"></iframe>
+      </div>
+    </div>
+  </details>
+</section>
+{% endif %}
+</main>
+<footer class="v6-foot no-print">
+  <nav class="v6-wrap footdir" aria-label="All tools directory">
+    <div class="footdir-grid">
+    {% for g in tool_groups %}
+      <div>
+        <h2 class="footdir-h"><a href="{{ prefix }}/#cat-{{ g.key }}">{{ g.label }}</a></h2>
+        <ul>
+        {% for it in g["items"] %}
+          <li><a href="{{ it.href }}"{% if it.external %} rel="noopener"{% endif %}>{{ it.name }}{% if it.external %}{{ icon("external", "w-3 h-3 opacity-60 inline ml-1") }}{% endif %}</a></li>
+        {% endfor %}
+        </ul>
+      </div>
+    {% endfor %}
+    </div>
+  </nav>
+  <div class="v6-wrap v6-legal text-sm text-mute flex flex-wrap gap-4 justify-between">
+    <span>Built by the <a href="https://bookmyhost.com" rel="author">BookMyHost</a> engineering team. Indian cloud servers and VPS by Blazing Bullet Pvt Ltd.</span>
+    <span><a href="{{ prefix }}/">All tools</a> &middot; <a href="{{ api }}/docs">API</a> &middot; <a href="https://bookmyhost.com/free-tools">Cost, sizing and latency tools</a> &middot; <a href="https://bookmyhost.com/">Cloud servers</a> &middot; MIT licensed</span>
+  </div>
+</footer>
+<dialog id="palette" class="palette" aria-label="Search tools" data-palette-dialog></dialog>
+<script type="module" src="{{ static_url('js/shell.js') }}" nonce="{{ csp_nonce }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

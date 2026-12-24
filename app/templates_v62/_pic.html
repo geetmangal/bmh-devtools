@@ -1,0 +1,4 @@
+{# A decorative picture with its size set (no layout shift). `p` is picture(name); none = nothing at all. #}
+{% macro shot(p, cls="v6-shot", sizes="(min-width: 900px) 300px, 176px", lazy=false) -%}
+{% if p %}<div class="{{ cls }}"><img src="{{ p.src }}" srcset="{{ p.srcset }}" sizes="{{ sizes }}" width="{{ p.w }}" height="{{ p.h }}" alt="" decoding="async"{% if lazy %} loading="lazy"{% endif %}></div>{% endif %}
+{%- endmacro %}

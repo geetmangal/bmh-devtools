@@ -51,6 +51,12 @@ The storefront `robots.txt` should list `Sitemap: https://bookmyhost.com/tools/s
 
 Environment variables: `BMH_TOOLS_BASE_URL` (default `https://bookmyhost.com`), `BMH_TOOLS_PREFIX` (`/tools`), `BMH_TOOLS_CORS` (comma list), `BMH_TOOLS_RATE_PER_MIN` (30), `BMH_TOOLS_DNS_TIMEOUT` (2.0 s), `BMH_TOOLS_HTTP_TIMEOUT` (10 s), `BMH_TOOLS_MAX_DNS` (6) / `BMH_TOOLS_MAX_HTTP` (4) concurrent checks, `BMH_TOOLS_QUEUE_WAIT` (5 s, then 503), `BMH_TOOLS_BLOCK_NETS` (extra SSRF block list; default the host network's gateway 160.22.109.1, host 160.22.109.2 and CloudStack virtual router 160.22.109.9).
 
+## V6.2 look (switch, off by default)
+
+`TOOLS_UI_V62` = `off` (default) | `preview` | `on`, set in the compose `.env`. **off:** every response is byte-identical to the build without it. **preview:** visitors get the current pages; `?look=v62` sets the `bmh_tools_look` cookie for the new look, `?look=old` clears it; new-look answers carry `Cache-Control: private, no-store` and `X-Robots-Tag: noindex`. **on:** new look for everybody.
+
+The look lives in `app/templates_v62` (overrides `app/templates` by name; `shell.html` and `index.html` are copies, so change both and let `tests/test_ui_v62.py` compare them) and `app/static_v62` (`look.css`, Inter, pictures). Both are outside the Tailwind scan and the static build id, so `tools.css` and today's URLs do not change. Pictures: the one name list is in `app/look.py`; add one by copying `<name>-300*.webp` and `<name>-560*.webp` into `app/static_v62/img`; a missing file leaves the page without that picture.
+
 ## Network tools (looking glass, WHOIS/RDAP, rDNS, port checker): runbook
 
 Added in 1.2.0. Same app, same container; nothing else to install on the host except one sysctl.
