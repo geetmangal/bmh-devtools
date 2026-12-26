@@ -196,6 +196,16 @@ async def test_heavy_bypass_ip(client, ts_on, fake_probe, monkeypatch):
     assert r.status_code == 403
 
 
+# ---------- wording ----------
+async def test_looking_glass_text_claims_no_own_data_centre(client):
+    """Brand rule: BookMyHost never claims its own data centre; we say "our servers"."""
+    for query in ("", "?look=v62"):
+        r = await client.get(f"/tools/looking-glass{query}")
+        assert r.status_code == 200
+        assert "Ping and traceroute here start from our servers in Noida, so the latency and path" in r.text
+        assert "BookMyHost data centre" not in r.text
+
+
 # ---------- embeds ----------
 async def test_embed_is_frameable_and_noindex(client):
     r = await client.get("/tools/embed/looking-glass?theme=dark&q=1.1.1.1", headers={"Referer": "https://blog.example.org/post"})
